@@ -68,13 +68,8 @@ export function createGrowerReportTableColumns(): TableColumn<GrowerReportRow>[]
         },
         {
             key: "actual_body_weight_g",
-            label: "Bobot Aktual",
+            label: "Bobot Rata-rata",
             render: (value: number) => <span>{numberText(value, " g")}</span>,
-        },
-        {
-            key: "standard_body_weight_g",
-            label: "Bobot Standar",
-            render: (value: number | null) => <span>{numberText(value, " g")}</span>,
         },
         {
             key: "temperature_c",
