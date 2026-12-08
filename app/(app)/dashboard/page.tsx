@@ -1,8 +1,7 @@
-import FeedChart from "./components/FeedChart";
-import MortalityChart from "./components/MortalityChart";
 import DashboardFilters from "./components/DashboardFilters";
-import EggChart from "./components/EggChart";
 import SummaryCards from "./components/SummaryCards";
+import EggBreakdownCard from "./components/EggBreakdownCard";
+import DashboardCharts from "./components/DashboardCharts";
 import { getDashboardData } from "./services/dashboard.service";
 import type { DashboardFilters as DashboardFilterValues } from "./types/dashboard";
 
@@ -48,13 +47,21 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     };
 
     const dashboard = await getDashboardData(filters);
+    const isLayer = filters.type === "layer";
 
     return (
-        <div className="min-h-screen p-6 sm:p-10">
-            <div className="mx-auto max-w-7xl space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Dashboard</h1>
-                    <p className="text-sm text-gray-500 mt-1">Monitor summary, feed, mortality, and egg production.</p>
+        <div className="min-h-screen p-4 sm:p-6">
+            <div className="mx-auto max-w-7xl space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+                            Dashboard Monitoring
+                        </h1>
+                        <p className="text-xs sm:text-sm text-gray-500">
+                            Ringkasan performa peternakan fase{" "}
+                            <span className="font-semibold capitalize text-orange-600">{filters.type}</span>
+                        </p>
+                    </div>
                 </div>
 
                 <DashboardFilters
@@ -64,15 +71,21 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                     coops={dashboard.coops}
                 />
 
-                <SummaryCards data={dashboard.summary} />
+                <SummaryCards data={dashboard.summary} farmType={filters.type} />
 
-                <div className="grid gap-6 xl:grid-cols-2">
-                    <FeedChart data={dashboard.feedChart} />
-                    <MortalityChart data={dashboard.mortalityChart} />
-                    <div className="xl:col-span-2">
-                        <EggChart data={dashboard.eggChart} />
-                    </div>
-                </div>
+                <DashboardCharts
+                    farmType={filters.type}
+                    feedChart={dashboard.feedChart}
+                    mortalityChart={dashboard.mortalityChart}
+                    eggChart={dashboard.eggChart}
+                />
+
+                {isLayer && (
+                    <EggBreakdownCard
+                        key={`${filters.start_date}-${filters.end_date}-${filters.farm_id ?? ""}-${filters.flock_id ?? ""}-${filters.coop_id ?? ""}`}
+                        data={dashboard.summary}
+                    />
+                )}
             </div>
         </div>
     );

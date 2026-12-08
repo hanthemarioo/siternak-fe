@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import FeatherIcon from "feather-icons-react";
 import type { DashboardFilters, SelectOption } from "../types/dashboard";
 
 type DashboardFiltersProps = {
@@ -47,6 +48,9 @@ async function fetchOptions(path: string, query: Record<string, string>) {
     if (!res.ok) return [];
     return normalizeOptions((await res.json()).data);
 }
+
+const inputClass =
+    "w-full rounded-lg border border-gray-200 bg-gray-50/70 px-2.5 py-1.5 text-xs sm:text-sm text-gray-800 focus:border-orange-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-100 transition-colors";
 
 export default function DashboardFilters({ filters, farms, flocks, coops }: DashboardFiltersProps) {
     const router = useRouter();
@@ -144,104 +148,114 @@ export default function DashboardFilters({ filters, farms, flocks, coops }: Dash
     };
 
     return (
-        <form onSubmit={handleSubmit} className="grid gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-6">
-            <label className="space-y-1 text-sm font-medium text-gray-700">
-                Type
-                <select name="type" value={type} onChange={handleTypeChange} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                    <option value="layer">Layer</option>
-                    <option value="grower">Grower</option>
-                </select>
-            </label>
+        <form
+            onSubmit={handleSubmit}
+            className="rounded-xl border border-gray-200/80 bg-white p-3 shadow-sm"
+        >
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 items-end">
+                <label className="space-y-1 text-xs font-medium text-gray-600">
+                    <span>Tipe</span>
+                    <select name="type" value={type} onChange={handleTypeChange} className={inputClass}>
+                        <option value="layer">Layer</option>
+                        <option value="grower">Grower</option>
+                    </select>
+                </label>
 
-            <label className="space-y-1 text-sm font-medium text-gray-700">
-                Start Date
-                <input
-                    name="start_date"
-                    type="date"
-                    value={startDate}
-                    max={endDate || undefined}
-                    aria-invalid={hasInvalidDateRange}
-                    onChange={(event) => {
-                        setStartDate(event.target.value);
-                        setFilterError(null);
-                    }}
-                    className={`w-full rounded-lg border px-3 py-2 text-sm ${
-                        hasInvalidDateRange ? "border-red-400 bg-red-50" : "border-gray-300"
-                    }`}
-                />
-            </label>
+                <label className="space-y-1 text-xs font-medium text-gray-600">
+                    <span>Dari Tanggal</span>
+                    <input
+                        name="start_date"
+                        type="date"
+                        value={startDate}
+                        max={endDate || undefined}
+                        aria-invalid={hasInvalidDateRange}
+                        onChange={(event) => {
+                            setStartDate(event.target.value);
+                            setFilterError(null);
+                        }}
+                        className={`${inputClass} ${
+                            hasInvalidDateRange ? "border-red-400 bg-red-50" : ""
+                        }`}
+                    />
+                </label>
 
-            <label className="space-y-1 text-sm font-medium text-gray-700">
-                End Date
-                <input
-                    name="end_date"
-                    type="date"
-                    value={endDate}
-                    min={startDate || undefined}
-                    aria-invalid={hasInvalidDateRange}
-                    onChange={(event) => {
-                        setEndDate(event.target.value);
-                        setFilterError(null);
-                    }}
-                    className={`w-full rounded-lg border px-3 py-2 text-sm ${
-                        hasInvalidDateRange ? "border-red-400 bg-red-50" : "border-gray-300"
-                    }`}
-                />
-            </label>
+                <label className="space-y-1 text-xs font-medium text-gray-600">
+                    <span>Sampai Tanggal</span>
+                    <input
+                        name="end_date"
+                        type="date"
+                        value={endDate}
+                        min={startDate || undefined}
+                        aria-invalid={hasInvalidDateRange}
+                        onChange={(event) => {
+                            setEndDate(event.target.value);
+                            setFilterError(null);
+                        }}
+                        className={`${inputClass} ${
+                            hasInvalidDateRange ? "border-red-400 bg-red-50" : ""
+                        }`}
+                    />
+                </label>
 
-            <label className="space-y-1 text-sm font-medium text-gray-700">
-                Farm
-                <select name="farm_id" value={farmId} onChange={handleFarmChange} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                    <option value="">{loadingKey === "farm" ? "Loading farms..." : "All farms"}</option>
-                    {farmOptions.map((farm) => (
-                        <option key={farm.id} value={farm.id}>{optionLabel(farm)}</option>
-                    ))}
-                </select>
-            </label>
+                <label className="space-y-1 text-xs font-medium text-gray-600">
+                    <span>Farm</span>
+                    <select name="farm_id" value={farmId} onChange={handleFarmChange} className={inputClass}>
+                        <option value="">{loadingKey === "farm" ? "Memuat..." : "Semua Farm"}</option>
+                        {farmOptions.map((farm) => (
+                            <option key={farm.id} value={farm.id}>{optionLabel(farm)}</option>
+                        ))}
+                    </select>
+                </label>
 
-            <label className="space-y-1 text-sm font-medium text-gray-700">
-                Flock
-                <select name="flock_id" value={flockId} onChange={handleFlockChange} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                    <option value="">{loadingKey === "flock" ? "Loading flocks..." : "All flocks"}</option>
-                    {flockOptions.map((flock) => (
-                        <option key={flock.id} value={flock.id}>{optionLabel(flock)}</option>
-                    ))}
-                </select>
-            </label>
+                <label className="space-y-1 text-xs font-medium text-gray-600">
+                    <span>Flock</span>
+                    <select name="flock_id" value={flockId} onChange={handleFlockChange} className={inputClass}>
+                        <option value="">{loadingKey === "flock" ? "Memuat..." : "Semua Flock"}</option>
+                        {flockOptions.map((flock) => (
+                            <option key={flock.id} value={flock.id}>{optionLabel(flock)}</option>
+                        ))}
+                    </select>
+                </label>
 
-            <label className="space-y-1 text-sm font-medium text-gray-700">
-                Coop
-                <select
-                    name="coop_id"
-                    value={coopId}
-                    onChange={(event) => {
-                        setCoopId(event.target.value);
-                        setFilterError(null);
-                    }}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                >
-                    <option value="">{loadingKey === "coop" ? "Loading coops..." : "All coops"}</option>
-                    {coopOptions.map((coop) => (
-                        <option key={coop.id} value={coop.id}>{optionLabel(coop)}</option>
-                    ))}
-                </select>
-            </label>
+                <label className="space-y-1 text-xs font-medium text-gray-600">
+                    <span>Kandang</span>
+                    <select
+                        name="coop_id"
+                        value={coopId}
+                        onChange={(event) => {
+                            setCoopId(event.target.value);
+                            setFilterError(null);
+                        }}
+                        className={inputClass}
+                    >
+                        <option value="">{loadingKey === "coop" ? "Memuat..." : "Semua Kandang"}</option>
+                        {coopOptions.map((coop) => (
+                            <option key={coop.id} value={coop.id}>{optionLabel(coop)}</option>
+                        ))}
+                    </select>
+                </label>
 
-            <div className="flex items-end gap-2 md:col-span-6">
-                <button
-                    type="submit"
-                    disabled={isPending}
-                    className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    {isPending ? "Loading..." : "Apply Filter"}
-                </button>
-                <a href="/dashboard" className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                    Reset
-                </a>
+                <div className="col-span-2 sm:col-span-3 lg:col-span-1 flex items-center gap-2">
+                    <button
+                        type="submit"
+                        disabled={isPending}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
+                    >
+                        <FeatherIcon icon="filter" size={14} />
+                        <span>{isPending ? "..." : "Filter"}</span>
+                    </button>
+                    <a
+                        href="/dashboard"
+                        title="Reset Filter"
+                        className="inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+                    >
+                        <FeatherIcon icon="rotate-ccw" size={14} />
+                    </a>
+                </div>
             </div>
 
             {(hasInvalidDateRange || filterError) && (
-                <p className="text-sm font-medium text-red-600 md:col-span-6">
+                <p className="mt-2 text-xs font-medium text-red-600">
                     {filterError ?? "Start Date tidak boleh lebih besar dari End Date."}
                 </p>
             )}
